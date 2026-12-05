@@ -1,0 +1,34 @@
+name: Digonto apt repository
+# Collects the newest .deb of every app in apps.list and publishes the signed repository.
+on:
+  schedule:
+    - cron: "17 * * * *"          # every hour: new app releases reach Digonto PCs within ~1 hour
+  workflow_dispatch: {}             # "Run workflow" button: publish right now
+  repository_dispatch:
+    types: [digonto-release]        # an app repo can trigger it right after its own release
+  push:
+    paths: [apps.list, scripts/build-repo.sh, .github/workflows/apt-repo.yml]
+  release:
+    types: [published]              # a new Digonto OS desktop release in this repo
+permissions:
+  contents: write
+concurrency:
+  group: apt-repo
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Tools
+        run: sudo apt-get update -q && sudo apt-get install -y -q dpkg-dev apt-utils xz-utils
+      - name: Signing key
+        env:
+          APT_SIGNING_KEY: ${{ secrets.APT_SIGNING_KEY }}
+        run: |
+          echo "$APT_SIGNING_KEY" | gpg --batch --import
+          echo "APT_KEY_ID=$(gpg --list-secret-keys --with-colons | awk -F: '/^fpr/{print $10; exit}')" >> "$GITHUB_ENV"
+      - name: Build and publish
+        env:
+          GH_TOKEN: ${{ secrets.DIGONTO_READ_TOKEN || github.token }}
+        run: scripts/build-repo.sh

@@ -1,0 +1,20 @@
+# Every Digonto app that Digonto OS installs and keeps up to date.
+# One GitHub repo per line (owner/name). The newest release's Linux .deb (amd64) is published to the
+# Digonto apt repository automatically. To add an app: add a line, that's all.
+digontodev/digonto-browser
+digontodev/digonto-ssh
+digontodev/digonto-studio
+digontodev/digonto-pdf
+digontodev/digonto-images
+digontodev/digonto-audio
+digontodev/digonto-player
+digontodev/digonto-write
+digontodev/digonto-sheets
+digontodev/digonto-vector
+digontodev/digonto-qr
+digontodev/digonto-logo
+digontodev/digonto-tools
+digontodev/digonto-dtfrip
+digontodev/digonto-sublimation
+# Digonto OS's own desktop (Settings, Files, top bar, theme …) - released in THIS repo
+digontodev/digonto-os-update
