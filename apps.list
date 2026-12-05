@@ -3,7 +3,6 @@
 # Digonto apt repository automatically. To add an app: add a line, that's all.
 digontodev/digonto-browser
 digontodev/digonto-ssh
-digontodev/digonto-studio
 digontodev/digonto-pdf
 digontodev/digonto-images
 digontodev/digonto-audio
