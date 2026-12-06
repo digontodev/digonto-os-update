@@ -15,5 +15,7 @@ digontodev/digonto-logo
 digontodev/digonto-tools
 digontodev/digonto-dtfrip
 digontodev/digonto-sublimation
+digontodev/digonto-preview
+digontodev/digonto-text
 # Digonto OS's own desktop (Settings, Files, top bar, theme …) - released in THIS repo
 digontodev/digonto-os-update
