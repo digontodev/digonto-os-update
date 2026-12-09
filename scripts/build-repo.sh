@@ -18,14 +18,14 @@ grep -vE '^\s*(#|$)' "$GITHUB_WORKSPACE/apps.list" | while read -r app; do
   for f in dl/*.deb; do
     [ -e "$f" ] || continue
     arch=$(dpkg-deb -f "$f" Architecture 2>/dev/null || echo "")
-    case "$arch" in amd64|all) ;; *) continue ;; esac
+    case "$arch" in amd64|arm64|all) ;; *) continue ;; esac
     p=$(dpkg-deb -f "$f" Package); v=$(dpkg-deb -f "$f" Version | sed 's/^[0-9]*://')
     name="${p}_${v}_${arch}.deb"
-    [ -e "$name" ] && continue                 # same package twice in one release (…-linux.deb + …_amd64.deb)
+    [ -e "$name" ] && continue                 # same package twice in one release (…-linux.deb + …_amd64.deb, …-linux-arm64.deb)
     mv "$f" "$name"; found=1
     echo "++ $app $tag -> $name"
   done
-  [ $found -eq 1 ] || echo "-- $app $tag: no amd64 .deb"
+  [ $found -eq 1 ] || echo "-- $app $tag: no .deb"
 done
 rm -rf dl
 ls *.deb >/dev/null 2>&1 || { echo "nothing to publish"; exit 1; }
@@ -37,7 +37,7 @@ APT::FTPArchive::Release::Origin "Digonto";
 APT::FTPArchive::Release::Label "Digonto OS";
 APT::FTPArchive::Release::Suite "stable";
 APT::FTPArchive::Release::Codename "digonto";
-APT::FTPArchive::Release::Architectures "amd64 all";
+APT::FTPArchive::Release::Architectures "amd64 arm64 all";
 APT::FTPArchive::Release::Description "Digonto OS apps and updates";
 CONF
 apt-ftparchive -c /tmp/release.conf release . > Release
