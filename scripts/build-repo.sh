@@ -8,8 +8,10 @@ REPO="$GITHUB_REPOSITORY"
 OUT=$(mktemp -d)
 cd "$OUT"
 # apps.list = Digonto's own apps; community.list = free apps of other developers, added after review (pull request)
-{ grep -vE '^\s*(#|$)' "$GITHUB_WORKSPACE/apps.list" | sed 's/$/ digonto/'
-  [ -f "$GITHUB_WORKSPACE/community.list" ] && grep -vE '^\s*(#|$)' "$GITHUB_WORKSPACE/community.list" | sed 's/$/ community/'
+{ grep -vE '^\s*(#|$)' "$GITHUB_WORKSPACE/apps.list" | sed 's/$/ digonto/' || true
+  if [ -f "$GITHUB_WORKSPACE/community.list" ]; then
+    grep -vE '^\s*(#|$)' "$GITHUB_WORKSPACE/community.list" | sed 's/$/ community/' || true
+  fi
 } | while read -r app kind; do
   # newest release that is not a draft, and not this repo's "apt" release
   tag=$(gh release list -R "$app" --exclude-drafts --limit 20 --json tagName,isPrerelease \
