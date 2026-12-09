@@ -7,7 +7,10 @@ set -euo pipefail
 REPO="$GITHUB_REPOSITORY"
 OUT=$(mktemp -d)
 cd "$OUT"
-grep -vE '^\s*(#|$)' "$GITHUB_WORKSPACE/apps.list" | while read -r app; do
+# apps.list = Digonto's own apps; community.list = free apps of other developers, added after review (pull request)
+{ grep -vE '^\s*(#|$)' "$GITHUB_WORKSPACE/apps.list" | sed 's/$/ digonto/'
+  [ -f "$GITHUB_WORKSPACE/community.list" ] && grep -vE '^\s*(#|$)' "$GITHUB_WORKSPACE/community.list" | sed 's/$/ community/'
+} | while read -r app kind; do
   # newest release that is not a draft, and not this repo's "apt" release
   tag=$(gh release list -R "$app" --exclude-drafts --limit 20 --json tagName,isPrerelease \
         --jq '[.[] | select(.tagName != "apt" and (.isPrerelease | not))][0].tagName' 2>/dev/null || true)
@@ -32,8 +35,18 @@ grep -vE '^\s*(#|$)' "$GITHUB_WORKSPACE/apps.list" | while read -r app; do
   if gh api "repos/$app/contents/digonto-app.json?ref=$tag" --jq .content 2>/dev/null | base64 -d > "$OUT/meta/$short.json" 2>/dev/null \
      && [ -s "$OUT/meta/$short.json" ]; then
     echo "$app" > "$OUT/meta/$short.repo"
+    echo "$kind" > "$OUT/meta/$short.kind"
     gh api "repos/$app/contents/assets/$short-256.png?ref=$tag" --jq .content 2>/dev/null | base64 -d > "icon-$short.png" 2>/dev/null || true
     [ -s "icon-$short.png" ] || rm -f "icon-$short.png"
+    # up to 4 screenshots from assets/screenshots/ (png/jpg, shown on the app's store page)
+    n=0
+    for shot in $(gh api "repos/$app/contents/assets/screenshots?ref=$tag" --jq '.[] | select(.type=="file") | .name' 2>/dev/null \
+                  | grep -iE '\.(png|jpe?g)$' | sort | head -n 4); do
+      n=$((n + 1)); ext=${shot##*.}
+      gh api "repos/$app/contents/assets/screenshots/$shot?ref=$tag" --jq .content 2>/dev/null | base64 -d \
+        > "shot-$short-$n.$ext" 2>/dev/null || true
+      [ -s "shot-$short-$n.$ext" ] || rm -f "shot-$short-$n.$ext"
+    done
   else
     rm -f "$OUT/meta/$short.json"
   fi
@@ -44,6 +57,10 @@ dpkg-scanpackages --multiversion . /dev/null > Packages
 # Digonto Store catalog (one list for every Digonto store: PC now, Digonto Mobile later - "android" per app)
 python3 "$GITHUB_WORKSPACE/scripts/build-catalog.py" Packages meta > catalog.json
 rm -rf meta
+# the store as a web page (GitHub Pages; deployed by the workflow when Pages is switched on)
+mkdir -p "$GITHUB_WORKSPACE/site"
+python3 "$GITHUB_WORKSPACE/scripts/build-site.py" catalog.json "$GITHUB_WORKSPACE/site"
+cp icon-*.png shot-* "$GITHUB_WORKSPACE/site/" 2>/dev/null || true
 gzip -9k Packages
 xz -9k Packages
 cat > /tmp/release.conf <<CONF
@@ -65,7 +82,7 @@ gh release view apt -R "$REPO" >/dev/null 2>&1 || \
      --notes "Package repository for Digonto OS - updated automatically. Do not delete."
 gpg --batch --yes --default-key "$APT_KEY_ID" -abs -o catalog.json.sig catalog.json
 gh release upload apt -R "$REPO" --clobber ./*.deb Packages Packages.gz Packages.xz Release InRelease Release.gpg \
-   digonto-archive-key.asc catalog.json catalog.json.sig $(ls icon-*.png 2>/dev/null)
+   digonto-archive-key.asc catalog.json catalog.json.sig $(ls icon-*.png shot-* 2>/dev/null)
 keep=$(ls)
 gh release view apt -R "$REPO" --json assets --jq '.assets[].name' | while read -r a; do
   echo "$keep" | grep -qxF "$a" || { echo "removing old $a"; gh release delete-asset apt "$a" -R "$REPO" -y; }

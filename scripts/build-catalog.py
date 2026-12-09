@@ -61,6 +61,9 @@ def main():
         if slug not in pk:
             continue
         repo = open(os.path.join(meta, short + ".repo")).read().strip()
+        kind_file = os.path.join(meta, short + ".kind")
+        kind = open(kind_file).read().strip() if os.path.exists(kind_file) else "digonto"
+        shots = sorted(f for f in os.listdir(".") if f.startswith(f"shot-{short}-"))
         cats = set(filter(None, m.get("categories", "").split(";")))
         arch = pk[slug]
         version = next(iter(arch.values()))["version"]
@@ -72,7 +75,9 @@ def main():
             "section": section(cats),
             "categories": sorted(cats),
             "keywords": [k for k in m.get("keywords", "").split(";") if k],
-            "publisher": "Digonto",
+            "publisher": "Digonto" if kind == "digonto" else repo.split("/")[0],
+            "community": kind == "community",
+            "screenshots": shots,
             "price": "free",
             "repo": f"https://github.com/{repo}",
             "icon": f"icon-{short}.png" if os.path.exists(f"icon-{short}.png") else "",

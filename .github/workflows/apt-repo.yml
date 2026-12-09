@@ -7,7 +7,7 @@ on:
   repository_dispatch:
     types: [digonto-release]        # an app repo can trigger it right after its own release
   push:
-    paths: [apps.list, scripts/build-repo.sh, .github/workflows/apt-repo.yml]
+    paths: [apps.list, community.list, scripts/**, .github/workflows/apt-repo.yml]
   release:
     types: [published]              # a new Digonto OS desktop release in this repo
 permissions:
@@ -32,3 +32,23 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.DIGONTO_READ_TOKEN || github.token }}
         run: scripts/build-repo.sh
+      # the store as a web page: works once GitHub Pages is switched on (Settings > Pages > Source: GitHub Actions)
+      - name: Store web page
+        id: pagescheck
+        continue-on-error: true
+        uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        if: steps.pagescheck.outcome == 'success'
+        with:
+          path: site
+  pages:
+    needs: publish
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+    continue-on-error: true
+    steps:
+      - uses: actions/deploy-pages@v4
