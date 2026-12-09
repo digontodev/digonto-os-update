@@ -1,0 +1,23 @@
+# Popular Debian apps shown in the Digonto Store (same list as the store's "From Debian" page).
+# Their real icons are taken from Debian's AppStream data, so they show even before the app is installed.
+firefox-esr
+chromium
+thunderbird
+gimp
+inkscape
+krita
+blender
+kdenlive
+audacity
+obs-studio
+vlc
+rhythmbox
+steam-installer
+supertuxkart
+transmission-gtk
+keepassxc
+gnome-boxes
+filezilla
+gparted
+calibre
+evince

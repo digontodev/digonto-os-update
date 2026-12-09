@@ -57,12 +57,22 @@ rm -rf dl
 ls *.deb >/dev/null 2>&1 || { echo "nothing to publish"; exit 1; }
 dpkg-scanpackages --multiversion . /dev/null > Packages
 # Digonto Store catalog (one list for every Digonto store: PC now, Digonto Mobile later - "android" per app)
+# the real icons of the popular Debian apps (Debian's AppStream icons) - for apps that aren't installed yet
+if curl -fsSL -o deb-icons.tar.gz https://deb.debian.org/debian/dists/trixie/main/dep11/icons-128x128.tar.gz; then
+  mkdir -p deb-icons && tar -xzf deb-icons.tar.gz -C deb-icons 2>/dev/null || true
+  { grep -v "^#" "$GITHUB_WORKSPACE/debian-apps.list" || true; } | while read -r pkg; do
+    [ -n "$pkg" ] || continue
+    f=$(find deb-icons -name "${pkg}_*.png" | head -1)
+    if [ -n "$f" ]; then cp "$f" "deb-$pkg.png"; fi
+  done
+  rm -rf deb-icons deb-icons.tar.gz
+fi
 python3 "$GITHUB_WORKSPACE/scripts/build-catalog.py" Packages meta > catalog.json
 rm -rf meta
 # the store as a web page (GitHub Pages; deployed by the workflow when Pages is switched on)
 mkdir -p "$GITHUB_WORKSPACE/site"
 python3 "$GITHUB_WORKSPACE/scripts/build-site.py" catalog.json "$GITHUB_WORKSPACE/site"
-cp icon-*.png shot-* "$GITHUB_WORKSPACE/site/" 2>/dev/null || true
+cp icon-*.png shot-* deb-*.png "$GITHUB_WORKSPACE/site/" 2>/dev/null || true
 gzip -9k Packages
 xz -9k Packages
 cat > /tmp/release.conf <<CONF
@@ -84,7 +94,7 @@ gh release view apt -R "$REPO" >/dev/null 2>&1 || \
      --notes "Package repository for Digonto OS - updated automatically. Do not delete."
 gpg --batch --yes --default-key "$APT_KEY_ID" -abs -o catalog.json.sig catalog.json
 gh release upload apt -R "$REPO" --clobber ./*.deb Packages Packages.gz Packages.xz Release InRelease Release.gpg \
-   digonto-archive-key.asc catalog.json catalog.json.sig $(ls icon-*.png shot-* 2>/dev/null)
+   digonto-archive-key.asc catalog.json catalog.json.sig $(ls icon-*.png shot-* deb-*.png 2>/dev/null)
 keep=$(ls)
 gh release view apt -R "$REPO" --json assets --jq '.assets[].name' | while read -r a; do
   echo "$keep" | grep -qxF "$a" || { echo "removing old $a"; gh release delete-asset apt "$a" -R "$REPO" -y; }

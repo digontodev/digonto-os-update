@@ -86,7 +86,9 @@ def main():
                 "android": None,
             },
         })
-    json.dump({"format": 1, "generated": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "apps": apps},
+    deb = {f[4:-4]: f for f in sorted(os.listdir(".")) if f.startswith("deb-") and f.endswith(".png")}
+    json.dump({"format": 1, "generated": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "apps": apps,
+               "debian_icons": deb},
               sys.stdout, indent=1, ensure_ascii=False)
 
 
