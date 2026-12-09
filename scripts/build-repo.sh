@@ -26,10 +26,24 @@ grep -vE '^\s*(#|$)' "$GITHUB_WORKSPACE/apps.list" | while read -r app; do
     echo "++ $app $tag -> $name"
   done
   [ $found -eq 1 ] || echo "-- $app $tag: no .deb"
+  # Digonto Store: the app's own description + icon from that release (digonto-app.json, assets/<slug>-256.png)
+  mkdir -p "$OUT/meta"
+  short=${app#*/}
+  if gh api "repos/$app/contents/digonto-app.json?ref=$tag" --jq .content 2>/dev/null | base64 -d > "$OUT/meta/$short.json" 2>/dev/null \
+     && [ -s "$OUT/meta/$short.json" ]; then
+    echo "$app" > "$OUT/meta/$short.repo"
+    gh api "repos/$app/contents/assets/$short-256.png?ref=$tag" --jq .content 2>/dev/null | base64 -d > "icon-$short.png" 2>/dev/null || true
+    [ -s "icon-$short.png" ] || rm -f "icon-$short.png"
+  else
+    rm -f "$OUT/meta/$short.json"
+  fi
 done
 rm -rf dl
 ls *.deb >/dev/null 2>&1 || { echo "nothing to publish"; exit 1; }
 dpkg-scanpackages --multiversion . /dev/null > Packages
+# Digonto Store catalog (one list for every Digonto store: PC now, Digonto Mobile later - "android" per app)
+python3 "$GITHUB_WORKSPACE/scripts/build-catalog.py" Packages meta > catalog.json
+rm -rf meta
 gzip -9k Packages
 xz -9k Packages
 cat > /tmp/release.conf <<CONF
@@ -49,7 +63,9 @@ cp "$GITHUB_WORKSPACE/digonto-archive-key.asc" .
 gh release view apt -R "$REPO" >/dev/null 2>&1 || \
   gh release create apt -R "$REPO" --title "Digonto apt repository" --latest=false \
      --notes "Package repository for Digonto OS - updated automatically. Do not delete."
-gh release upload apt -R "$REPO" --clobber ./*.deb Packages Packages.gz Packages.xz Release InRelease Release.gpg digonto-archive-key.asc
+gpg --batch --yes --default-key "$APT_KEY_ID" -abs -o catalog.json.sig catalog.json
+gh release upload apt -R "$REPO" --clobber ./*.deb Packages Packages.gz Packages.xz Release InRelease Release.gpg \
+   digonto-archive-key.asc catalog.json catalog.json.sig $(ls icon-*.png 2>/dev/null)
 keep=$(ls)
 gh release view apt -R "$REPO" --json assets --jq '.assets[].name' | while read -r a; do
   echo "$keep" | grep -qxF "$a" || { echo "removing old $a"; gh release delete-asset apt "$a" -R "$REPO" -y; }
