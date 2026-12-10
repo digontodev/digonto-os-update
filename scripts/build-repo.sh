@@ -77,7 +77,7 @@ gzip -9k Packages
 xz -9k Packages
 cat > /tmp/release.conf <<CONF
 APT::FTPArchive::Release::Origin "Digonto";
-APT::FTPArchive::Release::Label "Digonto OS";
+APT::FTPArchive::Release::Label "DigontoOS";
 APT::FTPArchive::Release::Suite "stable";
 APT::FTPArchive::Release::Codename "digonto";
 APT::FTPArchive::Release::Architectures "amd64 arm64 all";
