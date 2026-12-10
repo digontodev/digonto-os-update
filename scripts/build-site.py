@@ -53,7 +53,7 @@ border:1px solid rgba(255,255,255,.10)}}
 .shots{{display:flex;gap:8px;overflow-x:auto;margin-top:8px}} .shots img{{height:120px;border-radius:10px}}
 footer{{text-align:center;opacity:.6;font-size:12px;padding:40px}}
 </style></head><body>
-<header><h1>Digonto Store</h1><p>Free apps for Digonto OS - open the Digonto Store app on your PC to install them.</p></header>
+<header><h1>Digonto Store</h1><p>Free apps for DigontoOS - open the Digonto Store app on your PC to install them.</p></header>
 <main>{"".join(parts)}</main>
 <footer>Updated {html.escape(cat.get("generated", ""))} · Free apps only · Packages signed by Digonto</footer>
 </body></html>"""

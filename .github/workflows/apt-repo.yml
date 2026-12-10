@@ -9,7 +9,7 @@ on:
   push:
     paths: [apps.list, community.list, scripts/**, .github/workflows/apt-repo.yml]
   release:
-    types: [published]              # a new Digonto OS desktop release in this repo
+    types: [published]              # a new DigontoOS desktop release in this repo
 permissions:
   contents: write
 concurrency:

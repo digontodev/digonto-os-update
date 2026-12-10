@@ -1,6 +1,6 @@
 # Publishing a free app in the Digonto Store
 
-The Digonto Store lists free apps for Digonto OS. Digonto's own apps are in `apps.list`; apps from other
+The Digonto Store lists free apps for DigontoOS. Digonto's own apps are in `apps.list`; apps from other
 developers are in `community.list` and are marked **Community** in the store.
 
 ## Rules

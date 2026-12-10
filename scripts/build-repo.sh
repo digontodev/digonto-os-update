@@ -81,7 +81,7 @@ APT::FTPArchive::Release::Label "Digonto OS";
 APT::FTPArchive::Release::Suite "stable";
 APT::FTPArchive::Release::Codename "digonto";
 APT::FTPArchive::Release::Architectures "amd64 arm64 all";
-APT::FTPArchive::Release::Description "Digonto OS apps and updates";
+APT::FTPArchive::Release::Description "DigontoOS apps and updates";
 CONF
 apt-ftparchive -c /tmp/release.conf release . > Release
 gpg --batch --yes --default-key "$APT_KEY_ID" --clearsign -o InRelease Release
@@ -91,7 +91,7 @@ cp "$GITHUB_WORKSPACE/digonto-archive-key.asc" .
 # publish: the "apt" release holds exactly these files (old versions removed)
 gh release view apt -R "$REPO" >/dev/null 2>&1 || \
   gh release create apt -R "$REPO" --title "Digonto apt repository" --latest=false \
-     --notes "Package repository for Digonto OS - updated automatically. Do not delete."
+     --notes "Package repository for DigontoOS - updated automatically. Do not delete."
 gpg --batch --yes --default-key "$APT_KEY_ID" -abs -o catalog.json.sig catalog.json
 gh release upload apt -R "$REPO" --clobber ./*.deb Packages Packages.gz Packages.xz Release InRelease Release.gpg \
    digonto-archive-key.asc catalog.json catalog.json.sig $(ls icon-*.png shot-* deb-*.png 2>/dev/null)

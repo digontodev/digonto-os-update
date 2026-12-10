@@ -1,6 +1,6 @@
-# Digonto OS – updates
+# DigontoOS – updates
 
-The public package repository of **Digonto OS**. Every Digonto PC gets its apps and updates from here:
+The public package repository of **DigontoOS**. Every Digonto PC gets its apps and updates from here:
 
 ```
 sudo apt update && sudo apt upgrade
@@ -20,7 +20,7 @@ sudo apt update && sudo apt upgrade
    - If some app repos are private: `DIGONTO_READ_TOKEN` = a token that can read them.
 2. **Actions → Digonto apt repository → Run workflow** once.
 
-Digonto OS uses:
+DigontoOS uses:
 ```
 deb [signed-by=/usr/share/keyrings/digonto-archive-keyring.gpg] https://github.com/digontodev/digonto-os-update/releases/download/apt ./
 ```
