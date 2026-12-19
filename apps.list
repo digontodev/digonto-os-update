@@ -11,11 +11,11 @@ digontodev/digonto-write
 digontodev/digonto-sheets
 digontodev/digonto-vector
 digontodev/digonto-qr
-digontodev/digonto-logo
 digontodev/digonto-tools
 digontodev/digonto-dtfrip
 digontodev/digonto-sublimation
 digontodev/digonto-preview
 digontodev/digonto-text
+digontodev/digonto-video
 # DigontoOS's own desktop (Settings, Files, top bar, theme …) - released in THIS repo
 digontodev/digonto-os-update
