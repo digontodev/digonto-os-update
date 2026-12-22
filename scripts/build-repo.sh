@@ -29,6 +29,7 @@ cd "$OUT"
     [ -e "$name" ] && continue                 # same package twice in one release (…-linux.deb + …_amd64.deb, …-linux-arm64.deb)
     mv "$f" "$name"; found=1
     echo "++ $app $tag -> $name"
+    [ "$kind" = digonto ] && echo "$p" >> "$OUT/our-packages"
   done
   [ $found -eq 1 ] || echo "-- $app $tag: no .deb"
   # Digonto Store: the app's own description + icon from that release (digonto-app.json, assets/<slug>-256.png)
@@ -55,6 +56,30 @@ cd "$OUT"
 done
 rm -rf dl
 ls *.deb >/dev/null 2>&1 || { echo "nothing to publish"; exit 1; }
+
+# digonto-apps: one small package that RECOMMENDS every Digonto app. DigontoOS has it installed, so when a line is
+# added to apps.list, the next normal update ("apt full-upgrade") installs the new app on every Digonto PC.
+# Recommends, not Depends: an app the user uninstalled stays uninstalled; only apps new on the list come in.
+# Its version = time of the last change to apps.list, so it only changes when the list changes.
+stamp=$(git -C "$GITHUB_WORKSPACE" log -1 --format=%cd --date=format:%Y%m%d%H%M -- apps.list 2>/dev/null || true)
+[ -n "$stamp" ] || stamp=$(date -u +%Y%m%d%H%M)
+recs=$(sort -u "$OUT/our-packages" | grep -vxE 'digonto-settings|digonto-apps' | paste -sd, | sed 's/,/, /g')
+mkdir -p meta-apps/DEBIAN
+cat > meta-apps/DEBIAN/control <<CTRL
+Package: digonto-apps
+Version: 1.0.$stamp
+Architecture: all
+Maintainer: Digonto <hello@digonto.dev>
+Section: metapackages
+Priority: optional
+Recommends: $recs
+Description: All Digonto apps
+ Installs the Digonto apps on DigontoOS and brings in new Digonto apps with
+ the normal updates. Uninstalled apps are not installed again.
+CTRL
+dpkg-deb --root-owner-group -b meta-apps "digonto-apps_1.0.${stamp}_all.deb" >/dev/null
+rm -rf meta-apps
+echo "++ digonto-apps 1.0.$stamp recommends: $recs"
 dpkg-scanpackages --multiversion . /dev/null > Packages
 # Digonto Store catalog (one list for every Digonto store: PC now, Digonto Mobile later - "android" per app)
 # the real icons of the popular Debian apps (Debian's AppStream icons) - for apps that aren't installed yet

@@ -20,6 +20,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0              # the history of apps.list gives digonto-apps its version
       - name: Tools
         run: sudo apt-get update -q && sudo apt-get install -y -q dpkg-dev apt-utils xz-utils
       - name: Signing key
