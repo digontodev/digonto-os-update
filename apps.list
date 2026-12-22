@@ -17,6 +17,9 @@ digontodev/digonto-sublimation
 digontodev/digonto-preview
 digontodev/digonto-text
 digontodev/digonto-video
+digontodev/digonto-notes
+digontodev/digonto-slides
+digontodev/digonto-mail
 digontodev/digonto-vpn
 digontodev/digonto-sync
 # Notes (with password vault), Mail (with calendar and tasks) and Slides - new 22 Dec 2026
