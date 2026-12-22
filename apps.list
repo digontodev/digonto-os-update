@@ -19,6 +19,10 @@ digontodev/digonto-text
 digontodev/digonto-video
 digontodev/digonto-vpn
 digontodev/digonto-sync
+# Notes (with password vault), Mail (with calendar and tasks) and Slides - new 22 Dec 2026
+digontodev/digonto-notes
+digontodev/digonto-mail
+digontodev/digonto-slides
 # private web search on each PC (SearXNG, 127.0.0.1:8888, starts at the first search)
 digontodev/digonto-search
 # DigontoOS's own desktop (Settings, Files, top bar, theme …) - released in THIS repo
