@@ -17,6 +17,9 @@ digontodev/digonto-sublimation
 digontodev/digonto-preview
 digontodev/digonto-text
 digontodev/digonto-video
+digontodev/digonto-notes
+digontodev/digonto-slides
+digontodev/digonto-mail
 digontodev/digonto-vpn
 digontodev/digonto-sync
 # private web search on each PC (SearXNG, 127.0.0.1:8888, starts at the first search)
