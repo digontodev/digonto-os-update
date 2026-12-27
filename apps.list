@@ -22,6 +22,8 @@ digontodev/digonto-slides
 digontodev/digonto-mail
 digontodev/digonto-vpn
 digontodev/digonto-sync
+# boot-USB maker (Rufus-like) - Digonto Store only, not in other stores
+digontodev/digonto-usb
 # private web search on each PC (SearXNG, 127.0.0.1:8888, starts at the first search)
 digontodev/digonto-search
 # DigontoOS's own desktop (Settings, Files, top bar, theme …) - released in THIS repo
